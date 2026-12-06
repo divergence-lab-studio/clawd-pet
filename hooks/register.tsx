@@ -2818,6 +2818,29 @@ export const register: Register = on => {
       </Box>
     )
 
+    // the body's texts, worked out once: drawn below, and counted for its height
+    const stateText = wk
+      ? // the app surfaces don't redraw each second, so no ticking timer there
+        isTerm
+        ? `${mirror.spinner || w.working}… ${secs(Date.now() - wk.startedAt)}`
+        : `${mirror.spinner || w.working}…`
+      : asleep
+        ? w.sleeping
+        : w.waiting
+    const lastText =
+      done && !wk ? fill(w.lastTurn, { time: secs(done.ms), n: done.tools }) + (done.isAborted ? ' ' + w.lastTurnStopped : '') : null
+    const hintLines: { text: string; dim: boolean }[] = [
+      ...(s.cleanChat && mirror.status ? mirror.status.split(' · ').map(line => ({ text: line, dim: false })) : []),
+      ...(s.cleanChat && mirror.modes ? [{ text: mirror.modes, dim: true }] : []),
+      ...(s.cleanChat
+        ? mirror.hint
+          ? mirror.hint.split(/\s{2,}|\s·\s/).map(line => ({ text: line, dim: true }))
+          : [{ text: w.hotkeys, dim: true }]
+        : []),
+      ...(s.cleanChat ? [{ text: w.fullLog, dim: true }] : []),
+      { text: w.settingsHint, dim: true },
+    ]
+
     // everything under the pet, the same on every surface
     const body = (listRoom: number) => (
       <Box key="pane-body" flexDirection="column" width={cols}>
@@ -2826,17 +2849,13 @@ export const register: Register = on => {
           <Box flexDirection="row" width={cols}>
             <Text color={ACC}>{spin + ' '}</Text>
             <Box flexDirection="column" flexGrow={1} flexShrink={1}>
-              {para(
-                // the app surfaces don't redraw each second, so no ticking timer there
-                isTerm ? `${mirror.spinner || w.working}… ${secs(Date.now() - wk.startedAt)}` : `${mirror.spinner || w.working}…`,
-                false,
-              )}
+              {para(stateText, false)}
             </Box>
           </Box>
         ) : (
-          para(asleep ? w.sleeping : w.waiting)
+          para(stateText)
         )}
-        {done && !wk ? para(fill(w.lastTurn, { time: secs(done.ms), n: done.tools }) + (done.isAborted ? ' ' + w.lastTurnStopped : '')) : null}
+        {lastText ? para(lastText) : null}
 
         {rule(w.secTools)}
         {list.length === 0 ? para(w.nothingYet) : null}
@@ -2854,15 +2873,7 @@ export const register: Register = on => {
         })}
 
         {rule(w.secHints)}
-        {s.cleanChat && mirror.status ? mirror.status.split(' · ').map(line => para(line, false)) : null}
-        {s.cleanChat && mirror.modes ? para(mirror.modes) : null}
-        {s.cleanChat
-          ? mirror.hint
-            ? mirror.hint.split(/\s{2,}|\s·\s/).map(line => para(line))
-            : para(w.hotkeys)
-          : null}
-        {s.cleanChat ? para(w.fullLog) : null}
-        {para(w.settingsHint)}
+        {hintLines.map(l => para(l.text, l.dim))}
 
         {usageRows.length ? rule(w.usageTitle) : null}
         {usageRows}
@@ -2880,8 +2891,35 @@ export const register: Register = on => {
       </Box>
     )
 
-    const fixed = (isTerm ? sprite.length : 10) + 4 + 18 + (usageRows.length ? usageRows.length + 1 : 0) + (quick.length ? 3 : 0)
-    const listRoom = Math.max(3, rowsRoom - fixed)
+    // Every row but the tool list, counted as drawn (wrapped text included),
+    // so the list takes exactly what is left and nothing falls off the bottom.
+    const rowsOf = (str: string, width = cols) => Math.max(1, wrapWords(str, width, 99).length)
+    const quickRows = (() => {
+      if (!quick.length) return 0
+      // a bordered button is 3 rows; count how many rows of buttons the wrap makes
+      let rowsN = 1
+      let x = 0
+      for (const c of quick) {
+        const bw = c.length + 5 // "/" + border + padding
+        if (x && x + 1 + bw > cols) {
+          rowsN++
+          x = 0
+        }
+        x += (x ? 1 : 0) + bw
+      }
+      return 1 + rowsN * 3
+    })()
+    const fixed =
+      1 + // header
+      4 + // bubble
+      (isTerm ? sprite.length : 9) +
+      1 + // hearts
+      1 + rowsOf(stateText, wk ? cols - 2 : cols) + (lastText ? rowsOf(lastText) : 0) +
+      1 + (list.length === 0 ? rowsOf(w.nothingYet) : 0) +
+      1 + hintLines.reduce((sum, l) => sum + rowsOf(l.text), 0) +
+      (usageRows.length ? usageRows.length + 1 : 0) +
+      quickRows
+    const listRoom = Math.max(1, rowsRoom - fixed)
 
     // ── the stage on the app surfaces (desktop, editor, mobile) ──
     // The pet is a crisp SVG; on the desktop an invisible Client laid over it

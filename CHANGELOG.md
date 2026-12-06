@@ -4,6 +4,11 @@ All notable changes to Clawd Pet. Newest first.
 Each version is also a [GitHub release](https://github.com/divergence-lab-studio/clawd-pet/releases) and a git tag (`v1.3.0`, …).
 To update: `/plugin`, or `claude plugin marketplace update clawd-pet` and then `claude plugin update clawd-pet`.
 
+## 1.3.2 — 2026-12-06
+
+### Fixed
+- The pane fits its window again: the bottom row was always cut off. The tool list now takes exactly the room left over, counting wrapped lines such as a long status line in *Hints*.
+
 ## 1.3.1 — 2026-12-06
 
 ### Changed
