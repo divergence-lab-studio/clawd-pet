@@ -31,7 +31,7 @@ Claudeが作業中は歩き回り、あなたが離れると昼寝し、つつ�
 | 🌅 **あいさつ** | 時間帯に合わせてあいさつし、深夜3時のセッションには一言あります。 |
 | 🎨 **6つのスキン** | クラシック、ミント、ラベンダー、スカイ、ゴールド、ナイト。パネルのアクセントカラーも一緒に変わります。 |
 | 🧹 **クリーンチャット** *(オプション)* | ツールの行、スピナー、フッターのヒントをパネルに移し、各返答の上に見出しを付けるので、チャットには会話だけが残ります。 |
-| 📊 **使用量をひと目で** | コンテキストの使用率をバーで、5時間と7日間の制限をリセット時刻つきで、セッションのコストを推定で表示。 |
+| 📊 **使用量をひと目で** | コンテキストの使用率を2本のバーで(自動圧縮まで=ステータスラインの`ctx`と同じ、モデル全体の枠に対して)、5時間と7日間の制限をリセット時刻つきで、セッションのコストを推定で表示。 |
 | ⚡ **クイックコマンド** | `/compact`、`/context`、`/usage`、`/model`をワンクリックで。チャットを消すものはありません。 |
 | 🌍 **どんな言語でも** | 英語、ウクライナ語、日本語、韓国語を内蔵し、自動で選ばれます。ほかの言語はリクエストに応じて、同意のうえAIがClawdを一度だけ翻訳します(ロシア語を除く — 理由があります)。 |
 
@@ -40,7 +40,7 @@ Claudeが作業中は歩き回り、あなたが離れると昼寝し、つつ�
 Claude Codeのターミナルセッションのプロンプトで:
 
 ```
-/plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+/plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 `y`と答えてマーケットプレイスを追加し、範囲(自分用、または1つのプロジェクト用)を選びます。
@@ -48,7 +48,7 @@ Claude Codeのターミナルセッションのプロンプトで:
 またはシェルから:
 
 ```
-claude plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+claude plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 そのあとClaude Codeを再起動(または新しいセッションを開始)します。初回起動時にペットが設定を開くので、好きなものを選んで**完了**を押してください。
@@ -135,7 +135,7 @@ AIのセリフは**初期設定ではオフ**です。オンにすると:
 
 ## バージョン履歴
 
-各バージョンの変更点は[CHANGELOG.md](CHANGELOG.md)(英語)にあります。すべてのバージョンは[GitHubのリリース](https://github.com/y-teitelman/clawd-pet/releases)にもなっています。新しいバージョンの通知を受け取るには、リポジトリをウォッチしてください(Watch → Custom → Releases)。
+各バージョンの変更点は[CHANGELOG.md](CHANGELOG.md)(英語)にあります。すべてのバージョンは[GitHubのリリース](https://github.com/divergence-lab-studio/clawd-pet/releases)にもなっています。新しいバージョンの通知を受け取るには、リポジトリをウォッチしてください(Watch → Custom → Releases)。
 
 ## 開発
 

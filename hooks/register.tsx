@@ -577,6 +577,10 @@ type UiText = {
   usageTitle: string
   quickTitle: string
   context: string
+  /** the bar against the auto-compaction window */
+  ctxCompact: string
+  /** the bar against the model's whole window */
+  ctxModel: string
   cost: string
   /** {span} */
   resets: string
@@ -701,7 +705,7 @@ const UI: Record<ClawdLang, UiText> = {
       cleanChat: 'Рядки інструментів, спінер і підказки — у цю панель.',
       affection: 'Що більше спілкуєтесь, то він ніжніший.',
       events: 'Сумує від помилок, радіє успіхам.',
-      usage: 'Контекст, ліміти й вартість — унизу панелі.',
+      usage: 'Унизу панелі. «До стискання» — скільки зайнято до автоматичного стискання розмови (як ctx у статус-лайні); «Вікно моделі» — від усього вікна моделі. Далі ліміти й вартість.',
     },
     opts: {
       auto: 'Авто',
@@ -738,6 +742,8 @@ const UI: Record<ClawdLang, UiText> = {
     usageTitle: 'Використання',
     quickTitle: 'Швидкі команди',
     context: 'Контекст',
+    ctxCompact: 'До стискання',
+    ctxModel: 'Вікно моделі',
     cost: 'Вартість (оцінка)',
     resets: 'скид. за {span}',
     units: { d: 'д', h: 'г', m: 'хв' },
@@ -855,7 +861,7 @@ const UI: Record<ClawdLang, UiText> = {
       cleanChat: 'Tool rows, spinner and hints move into this pane.',
       affection: 'The more you hang out, the sweeter it gets.',
       events: 'Sad about errors, happy about wins.',
-      usage: 'Context, limits and cost at the bottom of the pane.',
+      usage: 'At the bottom of the pane. "To compaction": how full the chat is before it gets compacted automatically (like ctx in the status line); "Model window": against the model\'s whole window. Then limits and cost.',
     },
     opts: {
       auto: 'Auto',
@@ -892,6 +898,8 @@ const UI: Record<ClawdLang, UiText> = {
     usageTitle: 'Usage',
     quickTitle: 'Quick commands',
     context: 'Context',
+    ctxCompact: 'To compaction',
+    ctxModel: 'Model window',
     cost: 'Cost (estimate)',
     resets: 'resets in {span}',
     units: { d: 'd', h: 'h', m: 'm' },
@@ -1009,7 +1017,7 @@ const UI: Record<ClawdLang, UiText> = {
       cleanChat: 'ツールの行、スピナー、ヒントをこのパネルへ。',
       affection: 'たくさん話すほど、やさしくなる。',
       events: 'エラーで落ち込み、成功で喜ぶ。',
-      usage: 'コンテキスト、制限、コストをパネルの下に。',
+      usage: 'パネルの下に。「圧縮まで」は会話が自動圧縮されるまでの使用率(ステータスラインのctxと同じ)、「モデルの枠」はモデル全体の枠に対する使用率。続いて制限とコスト。',
     },
     opts: {
       auto: '自動',
@@ -1046,6 +1054,8 @@ const UI: Record<ClawdLang, UiText> = {
     usageTitle: '使用量',
     quickTitle: 'クイックコマンド',
     context: 'コンテキスト',
+    ctxCompact: '圧縮まで',
+    ctxModel: 'モデルの枠',
     cost: 'コスト(推定)',
     resets: '{span}後にリセット',
     units: { d: '日', h: '時間', m: '分' },
@@ -1163,7 +1173,7 @@ const UI: Record<ClawdLang, UiText> = {
       cleanChat: '도구 줄, 스피너, 힌트를 이 패널로.',
       affection: '많이 어울릴수록 더 다정해져.',
       events: '오류엔 시무룩, 성공엔 기뻐해.',
-      usage: '컨텍스트, 한도, 비용을 패널 아래에.',
+      usage: '패널 아래에. "압축까지"는 대화가 자동 압축되기 전까지의 사용률(상태 줄의 ctx와 같음), "모델 창"은 모델 전체 창 대비 사용률. 그다음 한도와 비용.',
     },
     opts: {
       auto: '자동',
@@ -1200,6 +1210,8 @@ const UI: Record<ClawdLang, UiText> = {
     usageTitle: '사용량',
     quickTitle: '빠른 명령',
     context: '컨텍스트',
+    ctxCompact: '압축까지',
+    ctxModel: '모델 창',
     cost: '비용(추정)',
     resets: '{span} 후 초기화',
     units: { d: '일', h: '시간', m: '분' },
@@ -2066,11 +2078,14 @@ let quickCommands: string[] = []
 
 async function refreshUsage($: EngineInterface): Promise<void> {
   try {
-    const u = await $.session.usage()
+    // 'summary' is counted locally: no requests, so it is fine every 5 s
+    const u = await $.session.usage({ breakdown: 'summary' })
+    const raw = u.context.breakdown?.rawMaxTokens
     const view: UsageView = {
       ctxPercent: u.context.percent ?? null,
       ctxTokens: u.context.tokens ?? null,
       ctxWindow: u.context.window,
+      compactWindow: raw && raw < u.context.window ? raw : null,
       limits: u.rateLimits.map(l => ({ kind: l.kind, percent: l.percentUsed, resetsAt: l.resetsAt ?? null })),
       usd: u.cost?.usd ?? null,
     }
@@ -2745,15 +2760,31 @@ export const register: Register = on => {
     const usageRows: JSX.Element[] = []
     if (us) {
       if (us.ctxPercent !== null) {
-        const tokens = us.ctxTokens !== null ? ` · ${kTokens(us.ctxTokens)}/${kTokens(us.ctxWindow)}` : ''
-        usageRows.push(
-          <Text key="u-ctx" wrap="truncate-end">
-            <Text dimColor>{w.context + ' '}</Text>
-            <Text color={warn(us.ctxPercent)}>{bar(us.ctxPercent, barW)}</Text>
-            {` ${Math.round(us.ctxPercent)}%`}
-            <Text dimColor>{tokens}</Text>
-          </Text>,
-        )
+        // Two bars when compaction comes before the model's window is full:
+        // the first is what the status line's ctx shows, the second the whole
+        // window. Labels are padded so the bars line up.
+        const rows: { key: string; label: string; window: number; percent: number }[] = []
+        const used = us.ctxTokens
+        if (us.compactWindow != null && used !== null) {
+          rows.push({ key: 'u-ctx-compact', label: w.ctxCompact, window: us.compactWindow, percent: (used / us.compactWindow) * 100 })
+          rows.push({ key: 'u-ctx-model', label: w.ctxModel, window: us.ctxWindow, percent: us.ctxPercent })
+        } else {
+          rows.push({ key: 'u-ctx', label: w.context, window: us.ctxWindow, percent: us.ctxPercent })
+        }
+        const labelW = Math.max(...rows.map(r => cells(r.label)))
+        // what follows the bar is at most " 100% · 999k/1000k": keep it all in view
+        const ctxBarW = Math.max(6, Math.min(16, cols - labelW - 19))
+        for (const r of rows) {
+          const tokens = used !== null ? ` · ${kTokens(used)}/${kTokens(r.window)}` : ''
+          usageRows.push(
+            <Text key={r.key} wrap="truncate-end">
+              <Text dimColor>{r.label + ' '.repeat(labelW - cells(r.label) + 1)}</Text>
+              <Text color={warn(r.percent)}>{bar(Math.min(100, r.percent), ctxBarW)}</Text>
+              {` ${Math.round(r.percent)}%`}
+              <Text dimColor>{tokens}</Text>
+            </Text>,
+          )
+        }
       }
       for (const l of us.limits) {
         usageRows.push(

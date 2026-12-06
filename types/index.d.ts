@@ -47,6 +47,8 @@ export type UsageView = {
   ctxPercent: number | null
   ctxTokens: number | null
   ctxWindow: number
+  /** The window auto-compaction measures against, when smaller than the model's. */
+  compactWindow: number | null
   limits: { kind: string; percent: number; resetsAt: string | null }[]
   usd: number | null
 }

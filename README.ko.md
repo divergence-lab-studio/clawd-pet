@@ -31,7 +31,7 @@ Claude가 일하는 동안 걸어 다니고, 자리를 비우면 낮잠을 자�
 | 🌅 **인사** | 시간대에 맞춰 인사하고, 새벽 3시 세션에는 할 말이 있어요. |
 | 🎨 **여섯 가지 스킨** | 클래식, 민트, 라벤더, 하늘, 골드, 밤 — 패널의 강조 색도 함께 바뀌어요. |
 | 🧹 **깔끔한 채팅** *(선택)* | 도구 줄, 스피너, 하단 힌트를 패널로 옮기고 각 답변 위에 제목을 달아서, 채팅에는 대화만 남아요. |
-| 📊 **사용량 한눈에** | 컨텍스트 사용률을 막대로, 5시간·7일 한도를 초기화 시각과 함께, 세션 비용을 추정치로 보여줘요. |
+| 📊 **사용량 한눈에** | 컨텍스트 사용률을 두 개의 막대로(자동 압축까지 = 상태 줄의 `ctx`와 같음, 모델 전체 창 대비), 5시간·7일 한도를 초기화 시각과 함께, 세션 비용을 추정치로 보여줘요. |
 | ⚡ **빠른 명령** | `/compact`, `/context`, `/usage`, `/model`을 클릭 한 번으로. 채팅을 지우는 건 없어요. |
 | 🌍 **어떤 언어든** | 영어, 우크라이나어, 일본어, 한국어가 내장되어 자동으로 선택돼요. 다른 언어는 요청하면 동의 후 AI가 Clawd를 한 번 번역해요(러시아어 제외 — 이유가 있어요). |
 
@@ -40,7 +40,7 @@ Claude가 일하는 동안 걸어 다니고, 자리를 비우면 낮잠을 자�
 Claude Code 터미널 세션의 프롬프트에서:
 
 ```
-/plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+/plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 `y`로 답해 마켓플레이스를 추가하고, 범위(나만, 또는 한 프로젝트)를 고르세요.
@@ -48,7 +48,7 @@ Claude Code 터미널 세션의 프롬프트에서:
 또는 셸에서:
 
 ```
-claude plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+claude plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 그다음 Claude Code를 다시 시작(또는 새 세션을 시작)하세요. 처음 실행하면 펫이 설정을 여니까, 원하는 대로 고르고 **완료**를 누르세요.
@@ -135,7 +135,7 @@ AI 대사는 **기본적으로 꺼져 있어요**. 켜면:
 
 ## 버전 기록
 
-버전마다 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)(영어)에 있어요. 모든 버전은 [GitHub 릴리스](https://github.com/y-teitelman/clawd-pet/releases)로도 올라가요. 새 버전 소식을 받으려면 저장소를 지켜보세요(Watch → Custom → Releases).
+버전마다 바뀐 점은 [CHANGELOG.md](CHANGELOG.md)(영어)에 있어요. 모든 버전은 [GitHub 릴리스](https://github.com/divergence-lab-studio/clawd-pet/releases)로도 올라가요. 새 버전 소식을 받으려면 저장소를 지켜보세요(Watch → Custom → Releases).
 
 ## 개발
 

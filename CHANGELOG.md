@@ -1,8 +1,15 @@
 # Changelog
 
 All notable changes to Clawd Pet. Newest first.
-Each version is also a [GitHub release](https://github.com/y-teitelman/clawd-pet/releases) and a git tag (`v1.3.0`, …).
+Each version is also a [GitHub release](https://github.com/divergence-lab-studio/clawd-pet/releases) and a git tag (`v1.3.0`, …).
 To update: `/plugin`, or `claude plugin marketplace update clawd-pet` and then `claude plugin update clawd-pet`.
+
+## 1.3.1 — 2026-12-06
+
+### Changed
+- **Two context bars, each labelled.** *To compaction* shows how full the chat is before Claude Code compacts it automatically: the same figure as `ctx` in the status line. *Model window* shows the fill against the model's whole window. Before, the single *Context* bar counted against the whole window only, so it read far lower than the status line. When compaction is off, or comes only at the full window, the single bar stays.
+- The ? page explains both bars.
+- The repository moved to [divergence-lab-studio/clawd-pet](https://github.com/divergence-lab-studio/clawd-pet). Links and install commands point there; the old address still redirects.
 
 ## 1.3.0 — 2026-11-26
 

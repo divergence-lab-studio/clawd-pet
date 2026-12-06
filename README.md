@@ -31,7 +31,7 @@ It walks while Claude works, naps when you're away, blushes when you poke it, an
 | 🌅 **Greetings** | Says hello by time of day, and has opinions about 3 a.m. sessions. |
 | 🎨 **Six skins** | Classic, Mint, Lavender, Sky, Gold and Night — the pane's accent color follows along. |
 | 🧹 **Clean chat** *(optional)* | Moves tool rows, the spinner and the footer hints into the pane, and puts a clear header above each reply, so the chat holds only the conversation. |
-| 📊 **Usage at a glance** | Context fill with a bar, your 5-hour and 7-day limits with reset times, and the session cost estimate. |
+| 📊 **Usage at a glance** | Context fill with two labelled bars (until auto-compaction, like `ctx` in the status line, and against the model's whole window), your 5-hour and 7-day limits with reset times, and the session cost estimate. |
 | ⚡ **Quick commands** | One-click `/compact`, `/context`, `/usage` and `/model`. Nothing that wipes the chat. |
 | 🌍 **Any language** | English, Ukrainian, Japanese and Korean built in, picked automatically. Any other language on request: the AI translates Clawd once, after you agree (except Russian — there are reasons). |
 
@@ -40,7 +40,7 @@ It walks while Claude works, naps when you're away, blushes when you poke it, an
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+/plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 Answer `y` to add the marketplace, then pick a scope (for yourself, or for one project).
@@ -48,7 +48,7 @@ Answer `y` to add the marketplace, then pick a scope (for yourself, or for one p
 Or from a shell:
 
 ```
-claude plugin install clawd-pet --marketplace y-teitelman/clawd-pet
+claude plugin install clawd-pet --marketplace divergence-lab-studio/clawd-pet
 ```
 
 Then restart Claude Code (or open a new session). On first launch the pet opens its settings: pick what you like and press **Done**.
@@ -135,7 +135,7 @@ Failed tool calls and permission prompts always stay in the chat. Press **ctrl+o
 
 ## Version history
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md). Every version is also a [release on GitHub](https://github.com/y-teitelman/clawd-pet/releases); watch the repository (Watch → Custom → Releases) to hear about new ones.
+What changed in each version: [CHANGELOG.md](CHANGELOG.md). Every version is also a [release on GitHub](https://github.com/divergence-lab-studio/clawd-pet/releases); watch the repository (Watch → Custom → Releases) to hear about new ones.
 
 ## Development
 
